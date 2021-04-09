@@ -21,3 +21,49 @@ type SizeTable struct {
 	Rows   []SizeRow
 }
 
+// Example tables loosely based on commonly published Nike-style charts.
+// They are illustrative: always check the specific brand's chart before buying.
+var menTable = SizeTable{
+	Gender: "men",
+	Rows: []SizeRow{
+		{US: "6", EU: "38.5", UK: "5", CM: "24"},
+		{US: "6.5", EU: "39", UK: "5.5", CM: "24.5"},
+		{US: "7", EU: "40", UK: "6", CM: "25"},
+		{US: "7.5", EU: "40.5", UK: "6.5", CM: "25.5"},
+		{US: "8", EU: "41", UK: "7", CM: "26"},
+		{US: "8.5", EU: "42", UK: "7.5", CM: "26.5"},
+		{US: "9", EU: "42.5", UK: "8", CM: "27"},
+		{US: "9.5", EU: "43", UK: "8.5", CM: "27.5"},
+		{US: "10", EU: "44", UK: "9", CM: "28"},
+		{US: "10.5", EU: "44.5", UK: "9.5", CM: "28.5"},
+		{US: "11", EU: "45", UK: "10", CM: "29"},
+		{US: "11.5", EU: "45.5", UK: "10.5", CM: "29.5"},
+		{US: "12", EU: "46", UK: "11", CM: "30"},
+		{US: "12.5", EU: "47", UK: "11.5", CM: "30.5"},
+		{US: "13", EU: "47.5", UK: "12", CM: "31"},
+		{US: "14", EU: "48.5", UK: "13", CM: "32"},
+		{US: "15", EU: "49.5", UK: "14", CM: "33"},
+	},
+}
+
+var womenTable = SizeTable{
+	Gender: "women",
+	Rows: []SizeRow{
+		{US: "5", EU: "35.5", UK: "2.5", CM: "22"},
+		{US: "5.5", EU: "36", UK: "3", CM: "22.5"},
+		{US: "6", EU: "36.5", UK: "3.5", CM: "23"},
+		{US: "6.5", EU: "37.5", UK: "4", CM: "23.5"},
+		{US: "7", EU: "38", UK: "4.5", CM: "24"},
+		{US: "7.5", EU: "38.5", UK: "5", CM: "24.5"},
+		{US: "8", EU: "39", UK: "5.5", CM: "25"},
+		{US: "8.5", EU: "40", UK: "6", CM: "25.5"},
+		{US: "9", EU: "40.5", UK: "6.5", CM: "26"},
+		{US: "9.5", EU: "41", UK: "7", CM: "26.5"},
+		{US: "10", EU: "42", UK: "7.5", CM: "27"},
+		{US: "10.5", EU: "42.5", UK: "8", CM: "27.5"},
+		{US: "11", EU: "43", UK: "8.5", CM: "28"},
+		{US: "11.5", EU: "44", UK: "9", CM: "28.5"},
+		{US: "12", EU: "44.5", UK: "9.5", CM: "29"},
+	},
+}
+
