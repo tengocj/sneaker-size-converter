@@ -1,0 +1,5 @@
+sneaker-size-converter
+*.exe
+*.test
+*.out
+.DS_Store
