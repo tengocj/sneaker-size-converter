@@ -67,3 +67,14 @@ var womenTable = SizeTable{
 	},
 }
 
+func tableFor(gender string) (SizeTable, error) {
+	switch strings.ToLower(strings.TrimSpace(gender)) {
+	case "men", "mens", "man":
+		return menTable, nil
+	case "women", "womens", "woman":
+		return womenTable, nil
+	default:
+		return SizeTable{}, fmt.Errorf("unsupported gender %q; use men or women", gender)
+	}
+}
+
