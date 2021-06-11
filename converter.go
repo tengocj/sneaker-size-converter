@@ -78,3 +78,40 @@ func tableFor(gender string) (SizeTable, error) {
 	}
 }
 
+func normalizeUnit(unit string) (string, error) {
+	clean := strings.ToLower(strings.TrimSpace(unit))
+	switch clean {
+	case "us", "eu", "uk", "cm":
+		return clean, nil
+	default:
+		return "", fmt.Errorf("unsupported unit %q; use us, eu, uk or cm", unit)
+	}
+}
+
+func normalizeSize(size string) (string, error) {
+	clean := strings.TrimSpace(size)
+	if clean == "" {
+		return "", fmt.Errorf("size must be a positive number like 10 or 42.5")
+	}
+	dots := 0
+	digits := 0
+	for _, char := range clean {
+		switch {
+		case char >= '0' && char <= '9':
+			digits++
+		case char == '.':
+			dots++
+		default:
+			return "", fmt.Errorf("size must be a positive number like 10 or 42.5")
+		}
+	}
+	if digits == 0 || dots > 1 {
+		return "", fmt.Errorf("size must be a positive number like 10 or 42.5")
+	}
+	value, err := strconv.ParseFloat(clean, 64)
+	if err != nil || math.IsNaN(value) || math.IsInf(value, 0) || value <= 0 {
+		return "", fmt.Errorf("size must be a positive number like 10 or 42.5")
+	}
+	return strconv.FormatFloat(value, 'f', -1, 64), nil
+}
+
