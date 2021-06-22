@@ -115,3 +115,24 @@ func normalizeSize(size string) (string, error) {
 	return strconv.FormatFloat(value, 'f', -1, 64), nil
 }
 
+func sizeValue(row SizeRow, unit string) string {
+	switch unit {
+	case "us":
+		return row.US
+	case "eu":
+		return row.EU
+	case "uk":
+		return row.UK
+	default:
+		return row.CM
+	}
+}
+
+func supportedSizes(table SizeTable, unit string) string {
+	values := make([]string, 0, len(table.Rows))
+	for _, row := range table.Rows {
+		values = append(values, sizeValue(row, unit))
+	}
+	return strings.Join(values, ", ")
+}
+
