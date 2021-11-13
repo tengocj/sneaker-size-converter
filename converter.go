@@ -136,3 +136,37 @@ func supportedSizes(table SizeTable, unit string) string {
 	return strings.Join(values, ", ")
 }
 
+// Convert looks up size in the chosen table and returns the converted size.
+// Sizes that are not listed in the table return an error listing supported sizes.
+func Convert(gender, from, to, size string) (string, error) {
+	table, err := tableFor(gender)
+	if err != nil {
+		return "", err
+	}
+	fromUnit, err := normalizeUnit(from)
+	if err != nil {
+		return "", err
+	}
+	toUnit, err := normalizeUnit(to)
+	if err != nil {
+		return "", err
+	}
+	normalized, err := normalizeSize(size)
+	if err != nil {
+		return "", err
+	}
+
+	for _, row := range table.Rows {
+		current, _ := normalizeSize(sizeValue(row, fromUnit))
+		if current == normalized {
+			converted, _ := normalizeSize(sizeValue(row, toUnit))
+			return converted, nil
+		}
+	}
+
+	return "", fmt.Errorf(
+		"unsupported %s %s size %s; supported sizes: %s",
+		strings.ToUpper(fromUnit), table.Gender, normalized,
+		supportedSizes(table, fromUnit),
+	)
+}
