@@ -39,3 +39,65 @@ func TestConvertSupportedSizes(t *testing.T) {
 	}
 }
 
+func TestConvertUnsupportedSizes(t *testing.T) {
+	tests := []struct {
+		name   string
+		gender string
+		from   string
+		to     string
+		size   string
+		want   string
+	}{
+		{"men us size not in table", "men", "us", "eu", "13.5", "unsupported US men size 13.5"},
+		{"men us small size", "men", "us", "eu", "5", "unsupported US men size 5"},
+		{"men eu half size missing", "men", "eu", "us", "43.5", "unsupported EU men size 43.5"},
+		{"men uk size missing", "men", "uk", "us", "2", "unsupported UK men size 2"},
+		{"women us size missing", "women", "us", "eu", "13.5", "unsupported US women size 13.5"},
+		{"women eu size missing", "women", "eu", "us", "45", "unsupported EU women size 45"},
+		{"women cm size missing", "women", "cm", "us", "30", "unsupported CM women size 30"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, err := Convert(tt.gender, tt.from, tt.to, tt.size)
+			if err == nil {
+				t.Fatalf("Convert(%q, %q, %q, %q) succeeded, want error", tt.gender, tt.from, tt.to, tt.size)
+			}
+			if !strings.Contains(err.Error(), tt.want) {
+				t.Fatalf("error = %q, want it to contain %q", err.Error(), tt.want)
+			}
+			if !strings.Contains(err.Error(), "supported sizes:") {
+				t.Fatalf("error = %q, want it to list supported sizes", err.Error())
+			}
+		})
+	}
+}
+
+func TestConvertInvalidInputs(t *testing.T) {
+	tests := []struct {
+		name   string
+		gender string
+		from   string
+		to     string
+		size   string
+		want   string
+	}{
+		{"bad gender", "kids", "us", "eu", "10", "unsupported gender"},
+		{"bad source unit", "men", "inches", "eu", "10", "unsupported unit"},
+		{"bad target unit", "men", "us", "france", "10", "unsupported unit"},
+		{"non numeric size", "men", "us", "eu", "ten", "size must be a positive number"},
+		{"negative size", "men", "us", "eu", "-10", "size must be a positive number"},
+		{"zero size", "men", "us", "eu", "0", "size must be a positive number"},
+		{"too many dots", "men", "us", "eu", "10.5.5", "size must be a positive number"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, err := Convert(tt.gender, tt.from, tt.to, tt.size)
+			if err == nil {
+				t.Fatalf("Convert(%q, %q, %q, %q) succeeded, want error", tt.gender, tt.from, tt.to, tt.size)
+			}
+			if !strings.Contains(err.Error(), tt.want) {
+				t.Fatalf("error = %q, want it to contain %q", err.Error(), tt.want)
+			}
+		})
+	}
+}
