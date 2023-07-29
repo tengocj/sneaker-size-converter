@@ -46,3 +46,57 @@ exit status 1
 Sizes must match a row exactly after trimming trailing zeros (`10.0` matches
 `10`). Unsupported sizes are never interpolated or rounded to a nearby row.
 
+## Example conversion tables
+
+These are illustrative, compiled from commonly published Nike-style charts.
+They are not official or universal.
+
+### Men
+
+| US | EU | UK | CM |
+| --- | --- | --- | --- |
+| 6 | 38.5 | 5 | 24 |
+| 6.5 | 39 | 5.5 | 24.5 |
+| 7 | 40 | 6 | 25 |
+| 7.5 | 40.5 | 6.5 | 25.5 |
+| 8 | 41 | 7 | 26 |
+| 8.5 | 42 | 7.5 | 26.5 |
+| 9 | 42.5 | 8 | 27 |
+| 9.5 | 43 | 8.5 | 27.5 |
+| 10 | 44 | 9 | 28 |
+| 10.5 | 44.5 | 9.5 | 28.5 |
+| 11 | 45 | 10 | 29 |
+| 11.5 | 45.5 | 10.5 | 29.5 |
+| 12 | 46 | 11 | 30 |
+| 12.5 | 47 | 11.5 | 30.5 |
+| 13 | 47.5 | 12 | 31 |
+| 14 | 48.5 | 13 | 32 |
+| 15 | 49.5 | 14 | 33 |
+
+### Women
+
+| US | EU | UK | CM |
+| --- | --- | --- | --- |
+| 5 | 35.5 | 2.5 | 22 |
+| 5.5 | 36 | 3 | 22.5 |
+| 6 | 36.5 | 3.5 | 23 |
+| 6.5 | 37.5 | 4 | 23.5 |
+| 7 | 38 | 4.5 | 24 |
+| 7.5 | 38.5 | 5 | 24.5 |
+| 8 | 39 | 5.5 | 25 |
+| 8.5 | 40 | 6 | 25.5 |
+| 9 | 40.5 | 6.5 | 26 |
+| 9.5 | 41 | 7 | 26.5 |
+| 10 | 42 | 7.5 | 27 |
+| 10.5 | 42.5 | 8 | 27.5 |
+| 11 | 43 | 8.5 | 28 |
+| 11.5 | 44 | 9 | 28.5 |
+| 12 | 44.5 | 9.5 | 29 |
+
+## Tests
+
+```bash
+go test ./...
+go vet ./...
+```
+
