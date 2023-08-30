@@ -100,3 +100,13 @@ go test ./...
 go vet ./...
 ```
 
+## Limitations
+
+- Fit varies by brand, model, width and even colorway; a Nike men's 10 is not
+  guaranteed to match another brand's EU 44.
+- Only the listed sizes are supported. Half sizes missing from the table (for
+  example US men's 13.5) return an error rather than a guessed value.
+- CM values are approximate foot-length references, not precise last lengths.
+- No kids' sizes, width letters or unisex-specific charts are included.
+- Tables are hard-coded in `converter.go`; edit them there if your reference
+  chart differs.
