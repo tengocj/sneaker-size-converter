@@ -72,6 +72,37 @@ func TestConvertUnsupportedSizes(t *testing.T) {
 	}
 }
 
+func TestConvertAll(t *testing.T) {
+	row, err := ConvertAll("men", "us", "10.0")
+	if err != nil {
+		t.Fatalf("ConvertAll returned error: %v", err)
+	}
+	want := SizeRow{US: "10", EU: "44", UK: "9", CM: "28"}
+	if row != want {
+		t.Fatalf("ConvertAll(men, us, 10.0) = %+v, want %+v", row, want)
+	}
+
+	row, err = ConvertAll("women", "uk", "5.5")
+	if err != nil {
+		t.Fatalf("women ConvertAll returned error: %v", err)
+	}
+	if row.US != "8" || row.EU != "39" || row.CM != "25" {
+		t.Fatalf("women UK 5.5 row = %+v", row)
+	}
+}
+
+func TestConvertAllErrors(t *testing.T) {
+	if _, err := ConvertAll("men", "us", "13.5"); err == nil || !strings.Contains(err.Error(), "supported sizes:") {
+		t.Fatalf("unsupported size error = %v", err)
+	}
+	if _, err := ConvertAll("kids", "us", "10"); err == nil || !strings.Contains(err.Error(), "unsupported gender") {
+		t.Fatalf("bad gender error = %v", err)
+	}
+	if _, err := ConvertAll("men", "inches", "10"); err == nil || !strings.Contains(err.Error(), "unsupported unit") {
+		t.Fatalf("bad unit error = %v", err)
+	}
+}
+
 func TestConvertInvalidInputs(t *testing.T) {
 	tests := []struct {
 		name   string

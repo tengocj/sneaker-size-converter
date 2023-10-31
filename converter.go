@@ -2,9 +2,11 @@ package main
 
 import (
 	"fmt"
+	"io"
 	"math"
 	"strconv"
 	"strings"
+	"text/tabwriter"
 )
 
 // SizeRow is one row of a sneaker size conversion table.
@@ -169,4 +171,47 @@ func Convert(gender, from, to, size string) (string, error) {
 		strings.ToUpper(fromUnit), table.Gender, normalized,
 		supportedSizes(table, fromUnit),
 	)
+}
+
+// ConvertAll finds the full table row for a size in the chosen table.
+func ConvertAll(gender, from, size string) (SizeRow, error) {
+	table, err := tableFor(gender)
+	if err != nil {
+		return SizeRow{}, err
+	}
+	fromUnit, err := normalizeUnit(from)
+	if err != nil {
+		return SizeRow{}, err
+	}
+	normalized, err := normalizeSize(size)
+	if err != nil {
+		return SizeRow{}, err
+	}
+
+	for _, row := range table.Rows {
+		current, _ := normalizeSize(sizeValue(row, fromUnit))
+		if current == normalized {
+			return row, nil
+		}
+	}
+
+	return SizeRow{}, fmt.Errorf(
+		"unsupported %s %s size %s; supported sizes: %s",
+		strings.ToUpper(fromUnit), table.Gender, normalized,
+		supportedSizes(table, fromUnit),
+	)
+}
+
+func printTable(w io.Writer, table SizeTable) {
+	title := "Men's"
+	if table.Gender == "women" {
+		title = "Women's"
+	}
+	fmt.Fprintf(w, "%s size chart\n", title)
+	tw := tabwriter.NewWriter(w, 0, 0, 2, ' ', 0)
+	fmt.Fprintln(tw, "US\tEU\tUK\tCM")
+	for _, row := range table.Rows {
+		fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", row.US, row.EU, row.UK, row.CM)
+	}
+	tw.Flush()
 }
