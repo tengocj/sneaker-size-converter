@@ -14,6 +14,8 @@ clear error when a size is not in the table.
 go run . --from us --to eu --size 10
 go run . --from us --to uk --size 10.5 --gender men
 go run . --from uk --to us --size 5.5 --gender women
+go run . --from us --size 10 --all
+go run . --table --gender women
 ```
 
 Flags:
@@ -21,6 +23,9 @@ Flags:
 - `--from` and `--to`: one of `us`, `eu`, `uk`, `cm`
 - `--size`: the numeric size to look up
 - `--gender`: `men` (default) or `women`
+- `--all`: show every other unit for `--from` and `--size` at once
+- `--table`: print the full chart; cannot be combined with `--from`, `--to` or
+  `--size`
 
 Build a local binary if you prefer:
 
@@ -37,6 +42,17 @@ US men 10 -> EU 44
 
 $ go run . --from uk --to us --size 5.5 --gender women
 UK women 5.5 -> US 8
+
+$ go run . --from us --size 10 --all
+US men 10 -> EU 44, UK 9, CM 28
+
+$ go run . --table --gender women
+Women's size chart
+US    EU    UK   CM
+5     35.5  2.5  22
+5.5   36    3    22.5
+...
+12    44.5  9.5  29
 
 $ go run . --from us --to eu --size 13.5
 Error: unsupported US men size 13.5; supported sizes: 6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10, 10.5, 11, 11.5, 12, 12.5, 13, 14, 15
@@ -106,6 +122,8 @@ go vet ./...
   guaranteed to match another brand's EU 44.
 - Only the listed sizes are supported. Half sizes missing from the table (for
   example US men's 13.5) return an error rather than a guessed value.
+- `--all` and `--table` read from the same hard-coded tables, so they are only
+  as complete as the chart above.
 - CM values are approximate foot-length references, not precise last lengths.
 - No kids' sizes, width letters or unisex-specific charts are included.
 - Tables are hard-coded in `converter.go`; edit them there if your reference
