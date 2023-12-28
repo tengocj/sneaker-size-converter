@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
@@ -8,6 +9,55 @@ import (
 	"os"
 	"strings"
 )
+
+type conversionJSON struct {
+	From      string `json:"from"`
+	To        string `json:"to"`
+	Gender    string `json:"gender"`
+	Size      string `json:"size"`
+	Converted string `json:"converted"`
+}
+
+type allConversionJSON struct {
+	From        string            `json:"from"`
+	Gender      string            `json:"gender"`
+	Size        string            `json:"size"`
+	Conversions map[string]string `json:"conversions"`
+}
+
+type tableRowJSON struct {
+	US string `json:"us"`
+	EU string `json:"eu"`
+	UK string `json:"uk"`
+	CM string `json:"cm"`
+}
+
+type tableJSON struct {
+	Gender string         `json:"gender"`
+	Rows   []tableRowJSON `json:"rows"`
+}
+
+func writeJSON(stdout io.Writer, value interface{}) error {
+	encoder := json.NewEncoder(stdout)
+	encoder.SetIndent("", "  ")
+	if err := encoder.Encode(value); err != nil {
+		return fmt.Errorf("could not write JSON: %w", err)
+	}
+	return nil
+}
+
+func tableAsJSON(table SizeTable) tableJSON {
+	rows := make([]tableRowJSON, 0, len(table.Rows))
+	for _, row := range table.Rows {
+		rows = append(rows, tableRowJSON{
+			US: row.US,
+			EU: row.EU,
+			UK: row.UK,
+			CM: row.CM,
+		})
+	}
+	return tableJSON{Gender: table.Gender, Rows: rows}
+}
 
 func run(args []string, stdout, stderr io.Writer) error {
 	flags := flag.NewFlagSet("sneaker-size-converter", flag.ContinueOnError)
@@ -18,10 +68,11 @@ func run(args []string, stdout, stderr io.Writer) error {
 	gender := flags.String("gender", "men", "size chart: men or women")
 	all := flags.Bool("all", false, "show every unit for the size")
 	tableFlag := flags.Bool("table", false, "print the full size chart")
+	jsonOut := flags.Bool("json", false, "print the result as JSON")
 
 	if err := flags.Parse(args); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
-			fmt.Fprintln(stdout, "Usage: sneaker-size-converter --from us --to eu --size 10 [--gender men] [--all] [--table]")
+			fmt.Fprintln(stdout, "Usage: sneaker-size-converter --from us --to eu --size 10 [--gender men] [--all] [--table] [--json]")
 			return nil
 		}
 		return err
@@ -37,6 +88,9 @@ func run(args []string, stdout, stderr io.Writer) error {
 		table, err := tableFor(*gender)
 		if err != nil {
 			return err
+		}
+		if *jsonOut {
+			return writeJSON(stdout, tableAsJSON(table))
 		}
 		printTable(stdout, table)
 		return nil
@@ -63,12 +117,22 @@ func run(args []string, stdout, stderr io.Writer) error {
 			return err
 		}
 		parts := []string{}
+		conversions := map[string]string{}
 		for _, unit := range []string{"us", "eu", "uk", "cm"} {
 			if unit == fromUnit {
 				continue
 			}
 			value, _ := normalizeSize(sizeValue(row, unit))
 			parts = append(parts, strings.ToUpper(unit)+" "+value)
+			conversions[unit] = value
+		}
+		if *jsonOut {
+			return writeJSON(stdout, allConversionJSON{
+				From:        fromUnit,
+				Gender:      table.Gender,
+				Size:        normalizedSize,
+				Conversions: conversions,
+			})
 		}
 		fmt.Fprintf(stdout, "%s %s %s -> %s\n",
 			strings.ToUpper(fromUnit), table.Gender, normalizedSize,
@@ -102,6 +166,15 @@ func run(args []string, stdout, stderr io.Writer) error {
 		return err
 	}
 
+	if *jsonOut {
+		return writeJSON(stdout, conversionJSON{
+			From:      fromUnit,
+			To:        toUnit,
+			Gender:    table.Gender,
+			Size:      normalizedSize,
+			Converted: converted,
+		})
+	}
 	fmt.Fprintf(stdout, "%s %s %s -> %s %s\n",
 		strings.ToUpper(fromUnit), table.Gender, normalizedSize,
 		strings.ToUpper(toUnit), converted,

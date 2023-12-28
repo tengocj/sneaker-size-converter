@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"encoding/json"
 	"strings"
 	"testing"
 )
@@ -114,5 +115,66 @@ func TestRunUnexpectedArgument(t *testing.T) {
 	_, err := runCommand("--from", "us", "--to", "eu", "--size", "10", "extra")
 	if err == nil || !strings.Contains(err.Error(), "unexpected argument") {
 		t.Fatalf("error = %v, want unexpected argument error", err)
+	}
+}
+
+func TestRunJSONConversion(t *testing.T) {
+	out, err := runCommand("--from", "US", "--to", "EU", "--size", "10.0", "--json")
+	if err != nil {
+		t.Fatalf("run error: %v", err)
+	}
+	var result conversionJSON
+	if err := json.Unmarshal([]byte(out), &result); err != nil {
+		t.Fatalf("invalid JSON: %v\n%s", err, out)
+	}
+	want := conversionJSON{From: "us", To: "eu", Gender: "men", Size: "10", Converted: "44"}
+	if result != want {
+		t.Fatalf("result = %+v, want %+v", result, want)
+	}
+	if !strings.HasSuffix(out, "\n") {
+		t.Fatalf("JSON output should end with newline: %q", out)
+	}
+}
+
+func TestRunJSONAllUnits(t *testing.T) {
+	out, err := runCommand(
+		"--from", "us", "--size", "10", "--all", "--gender", "women", "--json",
+	)
+	if err != nil {
+		t.Fatalf("run error: %v", err)
+	}
+	var result allConversionJSON
+	if err := json.Unmarshal([]byte(out), &result); err != nil {
+		t.Fatalf("invalid JSON: %v\n%s", err, out)
+	}
+	if result.From != "us" || result.Gender != "women" || result.Size != "10" {
+		t.Fatalf("unexpected metadata: %+v", result)
+	}
+	if len(result.Conversions) != 3 ||
+		result.Conversions["eu"] != "42" ||
+		result.Conversions["uk"] != "7.5" ||
+		result.Conversions["cm"] != "27" {
+		t.Fatalf("conversions = %+v", result.Conversions)
+	}
+	if _, ok := result.Conversions["us"]; ok {
+		t.Fatalf("source unit should not be in conversions: %+v", result.Conversions)
+	}
+}
+
+func TestRunJSONTable(t *testing.T) {
+	out, err := runCommand("--table", "--gender", "men", "--json")
+	if err != nil {
+		t.Fatalf("run error: %v", err)
+	}
+	var result tableJSON
+	if err := json.Unmarshal([]byte(out), &result); err != nil {
+		t.Fatalf("invalid JSON: %v\n%s", err, out)
+	}
+	if result.Gender != "men" || len(result.Rows) != 17 {
+		t.Fatalf("table = %+v", result)
+	}
+	first := result.Rows[0]
+	if first.US != "6" || first.EU != "38.5" || first.UK != "5" || first.CM != "24" {
+		t.Fatalf("first row = %+v", first)
 	}
 }
