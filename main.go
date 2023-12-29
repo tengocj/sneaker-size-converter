@@ -15,6 +15,7 @@ type conversionJSON struct {
 	To        string `json:"to"`
 	Gender    string `json:"gender"`
 	Size      string `json:"size"`
+	Matched   string `json:"matched,omitempty"`
 	Converted string `json:"converted"`
 }
 
@@ -69,16 +70,20 @@ func run(args []string, stdout, stderr io.Writer) error {
 	all := flags.Bool("all", false, "show every unit for the size")
 	tableFlag := flags.Bool("table", false, "print the full size chart")
 	jsonOut := flags.Bool("json", false, "print the result as JSON")
+	nearest := flags.Bool("nearest", false, "use the closest listed size")
 
 	if err := flags.Parse(args); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
-			fmt.Fprintln(stdout, "Usage: sneaker-size-converter --from us --to eu --size 10 [--gender men] [--all] [--table] [--json]")
+			fmt.Fprintln(stdout, "Usage: sneaker-size-converter --from us --to eu --size 10 [--gender men] [--all] [--table] [--json] [--nearest]")
 			return nil
 		}
 		return err
 	}
 	if flags.NArg() > 0 {
 		return fmt.Errorf("unexpected argument %q", flags.Arg(0))
+	}
+	if *nearest && (*all || *tableFlag) {
+		return fmt.Errorf("--nearest cannot be used with --all or --table")
 	}
 
 	if *tableFlag {
@@ -160,6 +165,27 @@ func run(args []string, stdout, stderr io.Writer) error {
 	normalizedSize, err := normalizeSize(*size)
 	if err != nil {
 		return err
+	}
+	if *nearest {
+		matched, converted, err := NearestConvert(*gender, *from, *to, *size)
+		if err != nil {
+			return err
+		}
+		if *jsonOut {
+			return writeJSON(stdout, conversionJSON{
+				From:      fromUnit,
+				To:        toUnit,
+				Gender:    table.Gender,
+				Size:      normalizedSize,
+				Matched:   matched,
+				Converted: converted,
+			})
+		}
+		fmt.Fprintf(stdout, "%s %s %s -> nearest %s %s -> %s %s\n",
+			strings.ToUpper(fromUnit), table.Gender, normalizedSize,
+			strings.ToUpper(fromUnit), matched, strings.ToUpper(toUnit), converted,
+		)
+		return nil
 	}
 	converted, err := Convert(*gender, *from, *to, *size)
 	if err != nil {

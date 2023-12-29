@@ -202,6 +202,47 @@ func ConvertAll(gender, from, size string) (SizeRow, error) {
 	)
 }
 
+// NearestConvert finds the closest listed size in the source unit and converts
+// it to the target unit. Ties prefer the smaller listed size.
+func NearestConvert(gender, from, to, size string) (string, string, error) {
+	table, err := tableFor(gender)
+	if err != nil {
+		return "", "", err
+	}
+	fromUnit, err := normalizeUnit(from)
+	if err != nil {
+		return "", "", err
+	}
+	toUnit, err := normalizeUnit(to)
+	if err != nil {
+		return "", "", err
+	}
+	normalized, err := normalizeSize(size)
+	if err != nil {
+		return "", "", err
+	}
+	input, err := strconv.ParseFloat(normalized, 64)
+	if err != nil {
+		return "", "", err
+	}
+
+	bestIndex := -1
+	bestDiff := math.Inf(1)
+	bestValue := ""
+	for index, row := range table.Rows {
+		current, _ := normalizeSize(sizeValue(row, fromUnit))
+		value, _ := strconv.ParseFloat(current, 64)
+		diff := math.Abs(value - input)
+		if diff < bestDiff {
+			bestDiff = diff
+			bestIndex = index
+			bestValue = current
+		}
+	}
+	converted, _ := normalizeSize(sizeValue(table.Rows[bestIndex], toUnit))
+	return bestValue, converted, nil
+}
+
 func printTable(w io.Writer, table SizeTable) {
 	title := "Men's"
 	if table.Gender == "women" {

@@ -103,6 +103,51 @@ func TestConvertAllErrors(t *testing.T) {
 	}
 }
 
+func TestNearestConvert(t *testing.T) {
+	matched, converted, err := NearestConvert("men", "us", "eu", "10.3")
+	if err != nil {
+		t.Fatalf("NearestConvert error: %v", err)
+	}
+	if matched != "10.5" || converted != "44.5" {
+		t.Fatalf("nearest = %q -> %q, want 10.5 -> 44.5", matched, converted)
+	}
+	matched, converted, err = NearestConvert("men", "us", "eu", "10")
+	if err != nil || matched != "10" || converted != "44" {
+		t.Fatalf("exact nearest = %q -> %q, %v", matched, converted, err)
+	}
+	matched, converted, err = NearestConvert("women", "uk", "us", "4.2")
+	if err != nil || matched != "4" || converted != "6.5" {
+		t.Fatalf("women nearest = %q -> %q, %v", matched, converted, err)
+	}
+}
+
+func TestNearestConvertTiePrefersSmallerSize(t *testing.T) {
+	matched, converted, err := NearestConvert("men", "us", "eu", "6.25")
+	if err != nil {
+		t.Fatalf("NearestConvert error: %v", err)
+	}
+	if matched != "6" || converted != "38.5" {
+		t.Fatalf("tie = %q -> %q, want 6 -> 38.5", matched, converted)
+	}
+}
+
+func TestNearestConvertErrors(t *testing.T) {
+	cases := []struct {
+		gender, from, to, size, want string
+	}{
+		{"kids", "us", "eu", "10", "unsupported gender"},
+		{"men", "inches", "eu", "10", "unsupported unit"},
+		{"men", "us", "france", "10", "unsupported unit"},
+		{"men", "us", "eu", "ten", "size must be a positive number"},
+	}
+	for _, tc := range cases {
+		if _, _, err := NearestConvert(tc.gender, tc.from, tc.to, tc.size); err == nil || !strings.Contains(err.Error(), tc.want) {
+			t.Fatalf("NearestConvert(%q, %q, %q, %q) error = %v, want %q",
+				tc.gender, tc.from, tc.to, tc.size, err, tc.want)
+		}
+	}
+}
+
 func TestConvertInvalidInputs(t *testing.T) {
 	tests := []struct {
 		name   string

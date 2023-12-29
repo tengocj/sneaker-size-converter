@@ -118,6 +118,45 @@ func TestRunUnexpectedArgument(t *testing.T) {
 	}
 }
 
+func TestRunNearestSize(t *testing.T) {
+	out, err := runCommand("--from", "us", "--to", "eu", "--size", "10.3", "--nearest")
+	if err != nil {
+		t.Fatalf("run error: %v", err)
+	}
+	want := "US men 10.3 -> nearest US 10.5 -> EU 44.5\n"
+	if out != want {
+		t.Fatalf("output = %q, want %q", out, want)
+	}
+}
+
+func TestRunNearestSizeJSON(t *testing.T) {
+	out, err := runCommand(
+		"--from", "us", "--to", "eu", "--size", "10.3", "--nearest", "--json",
+	)
+	if err != nil {
+		t.Fatalf("run error: %v", err)
+	}
+	var result conversionJSON
+	if err := json.Unmarshal([]byte(out), &result); err != nil {
+		t.Fatalf("invalid JSON: %v\n%s", err, out)
+	}
+	if result.Matched != "10.5" || result.Converted != "44.5" || result.Size != "10.3" {
+		t.Fatalf("result = %+v", result)
+	}
+}
+
+func TestRunNearestRejectsAllAndTable(t *testing.T) {
+	for _, args := range [][]string{
+		{"--from", "us", "--size", "10", "--all", "--nearest"},
+		{"--table", "--nearest"},
+	} {
+		_, err := runCommand(args...)
+		if err == nil || !strings.Contains(err.Error(), "--nearest cannot be used") {
+			t.Fatalf("args %v error = %v", args, err)
+		}
+	}
+}
+
 func TestRunJSONConversion(t *testing.T) {
 	out, err := runCommand("--from", "US", "--to", "EU", "--size", "10.0", "--json")
 	if err != nil {
