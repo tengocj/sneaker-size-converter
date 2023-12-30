@@ -16,6 +16,10 @@ go run . --from us --to uk --size 10.5 --gender men
 go run . --from uk --to us --size 5.5 --gender women
 go run . --from us --size 10 --all
 go run . --table --gender women
+go run . --from us --to eu --size 10.3 --nearest
+go run . --from us --to eu --size 10 --json
+go run . --from us --size 10 --all --json
+go run . --table --gender women --json
 ```
 
 Flags:
@@ -26,6 +30,9 @@ Flags:
 - `--all`: show every other unit for `--from` and `--size` at once
 - `--table`: print the full chart; cannot be combined with `--from`, `--to` or
   `--size`
+- `--nearest`: use the closest listed size when the exact size is missing;
+  cannot be combined with `--all` or `--table`
+- `--json`: print the conversion, `--all` result or `--table` chart as JSON
 
 Build a local binary if you prefer:
 
@@ -40,11 +47,23 @@ go build -o sneaker-size-converter .
 $ go run . --from us --to eu --size 10
 US men 10 -> EU 44
 
+$ go run . --from us --to eu --size 10.3 --nearest
+US men 10.3 -> nearest US 10.5 -> EU 44.5
+
 $ go run . --from uk --to us --size 5.5 --gender women
 UK women 5.5 -> US 8
 
 $ go run . --from us --size 10 --all
 US men 10 -> EU 44, UK 9, CM 28
+
+$ go run . --from us --to eu --size 10 --json
+{
+  "from": "us",
+  "to": "eu",
+  "gender": "men",
+  "size": "10",
+  "converted": "44"
+}
 
 $ go run . --table --gender women
 Women's size chart
@@ -60,7 +79,9 @@ exit status 1
 ```
 
 Sizes must match a row exactly after trimming trailing zeros (`10.0` matches
-`10`). Unsupported sizes are never interpolated or rounded to a nearby row.
+`10`). Unsupported sizes are not interpolated or rounded unless `--nearest` is
+given. With `--nearest`, a tie between two listed sizes picks the smaller one.
+JSON unit keys are lowercase; a nearest-size result also includes `matched`.
 
 ## Example conversion tables
 
@@ -121,7 +142,8 @@ go vet ./...
 - Fit varies by brand, model, width and even colorway; a Nike men's 10 is not
   guaranteed to match another brand's EU 44.
 - Only the listed sizes are supported. Half sizes missing from the table (for
-  example US men's 13.5) return an error rather than a guessed value.
+  example US men's 13.5) return an error unless `--nearest` is used, and
+  `--nearest` is a simple closest-value guess rather than an official fit.
 - `--all` and `--table` read from the same hard-coded tables, so they are only
   as complete as the chart above.
 - CM values are approximate foot-length references, not precise last lengths.
