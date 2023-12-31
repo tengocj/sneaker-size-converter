@@ -9,7 +9,6 @@ import (
 	"text/tabwriter"
 )
 
-// SizeRow is one row of a sneaker size conversion table.
 type SizeRow struct {
 	US string
 	EU string
@@ -17,14 +16,12 @@ type SizeRow struct {
 	CM string
 }
 
-// SizeTable is a named example conversion table.
 type SizeTable struct {
 	Gender string
 	Rows   []SizeRow
 }
 
-// Example tables loosely based on commonly published Nike-style charts.
-// They are illustrative: always check the specific brand's chart before buying.
+// rough tables based on common Nike-style charts; check the brand's chart before buying
 var menTable = SizeTable{
 	Gender: "men",
 	Rows: []SizeRow{
@@ -138,8 +135,6 @@ func supportedSizes(table SizeTable, unit string) string {
 	return strings.Join(values, ", ")
 }
 
-// Convert looks up size in the chosen table and returns the converted size.
-// Sizes that are not listed in the table return an error listing supported sizes.
 func Convert(gender, from, to, size string) (string, error) {
 	table, err := tableFor(gender)
 	if err != nil {
@@ -173,7 +168,6 @@ func Convert(gender, from, to, size string) (string, error) {
 	)
 }
 
-// ConvertAll finds the full table row for a size in the chosen table.
 func ConvertAll(gender, from, size string) (SizeRow, error) {
 	table, err := tableFor(gender)
 	if err != nil {
@@ -202,8 +196,7 @@ func ConvertAll(gender, from, size string) (SizeRow, error) {
 	)
 }
 
-// NearestConvert finds the closest listed size in the source unit and converts
-// it to the target unit. Ties prefer the smaller listed size.
+// ties keep the earlier row, which is the smaller size in these tables
 func NearestConvert(gender, from, to, size string) (string, string, error) {
 	table, err := tableFor(gender)
 	if err != nil {
